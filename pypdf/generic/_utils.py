@@ -119,10 +119,9 @@ def read_string_from_stream(
                     continue
                 if tok in b"\n\r":
                     # This case is hit when a backslash followed by a line
-                    # break occurs. If it's a multi-char EOL, consume the
-                    # second character:
-                    tok = stream.read(1)
-                    if tok not in b"\n\r":
+                    # break occurs. The only two-character EOL marker is CR LF
+                    # (PDF reference 7.2.3), so consume the LF following a CR:
+                    if tok == b"\r" and stream.read(1) != b"\n":
                         stream.seek(-1, 1)
                     # Then don't add anything to the actual string, since this
                     # line break was escaped:

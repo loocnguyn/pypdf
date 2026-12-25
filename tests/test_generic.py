@@ -251,7 +251,22 @@ def test_read_string_from_stream_multichar_eol():
 
 def test_read_string_from_stream_multichar_eol2():
     stream = BytesIO(b"x\\\n\n)")
-    assert read_string_from_stream(stream) == ""
+    assert read_string_from_stream(stream) == "\n"
+
+
+@pytest.mark.parametrize(
+    ("data", "expected"),
+    [
+        (b"(a\\\rb)", "ab"),
+        (b"(a\\\nb)", "ab"),
+        (b"(a\\\r\nb)", "ab"),
+        (b"(a\\\r\rb)", "a\rb"),
+        (b"(a\\\n\rb)", "a\rb"),
+        (b"(a\\\r\n\nb)", "a\nb"),
+    ],
+)
+def test_read_string_from_stream__line_continuation(data, expected):
+    assert read_string_from_stream(BytesIO(data)) == expected
 
 
 def test_read_string_from_stream_escape_digit():
